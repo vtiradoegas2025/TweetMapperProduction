@@ -1,0 +1,60 @@
+# Build context is the repo root (docker-compose sets context: ..).
+# Keep host-only, heavy, and secret files OUT of the image build context.
+
+# VCS / CI / tooling
+.git/
+.gitignore
+.github/
+.claude/
+
+# Python
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+
+# Node — never copy the host's (darwin/arm64) node_modules into the linux
+# image; the frontend Dockerfile runs its own `npm ci`.
+**/node_modules/
+frontend_ui/react-ui/build/
+
+# Local data & secrets — must never be baked into an image
+data/
+.env
+.env.*
+!.env.example
+
+# Editor / OS junk
+.DS_Store
+.vscode/
+.idea/
+
+# Repo artifacts not needed in images
+fusion-fable-main/
+fusion.md
+.tweetmapper/
+.aws/
+.ssh/
+secrets/
+keys/
+backups/
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.backup
+*.sqlite
+*.sqlite3
+*.jsonl
+**/secrets/**
+**/keys/**
+**/.aws/**
+**/.ssh/**
+**/.npmrc
+**/.pypirc
+**/.netrc

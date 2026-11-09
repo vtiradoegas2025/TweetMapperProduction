@@ -1,0 +1,114 @@
+# ================================================
+# TweetMapper Backend Dockerfile
+# ================================================
+# Flask API with geospatial dependencies
+# ================================================
+
+FROM python:3.11-slim AS python-builder
+
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app
+
+# Set working directory
+WORKDIR /build
+
+# Install system dependencies for geospatial libraries
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    gdal-bin \
+    libgdal-dev \
+    libgeos-dev \
+    libproj-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements first for better caching
+COPY backend_api/requirements.txt ./requirements.txt
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# The runtime image does not need compilers or the large GDAL development
+# dependency tree. Python geospatial wheels vendor their runtime libraries;
+# Py-ART/Cartopy compile here and only their installed artifacts are copied.
+
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    HOME=/home/appuser
+
+WORKDIR /app
+
+# The Python slim base already provides setpriv for the entrypoint, so the
+# runtime needs no additional apt packages. In particular, avoiding gosu also
+# avoids shipping its otherwise-unused statically linked Go runtime.
+
+COPY --from=python-builder /usr/local/lib/python3.11/site-packages/ /usr/local/lib/python3.11/site-packages/
+COPY --from=python-builder /usr/local/bin/gunicorn /usr/local/bin/gunicorn
+
+# Packaging/build tools are not needed to run the service. Removing them keeps
+# their vendored modules out of the attack surface of the final image.
+RUN python -m pip uninstall -y setuptools wheel
+
+# Copy backend code
+COPY backend_api/ ./backend_api/
+COPY backend_services/ ./backend_services/
+
+# Create directories for data storage
+RUN mkdir -p /data/projects /data/uploads /data/archive
+
+# Create an unprivileged user to run the app. The entrypoint starts as root only
+# to fix /data ownership, then drops to this user via setpriv (see
+# docker-entrypoint.backend.sh) so the process never runs as root.
+RUN groupadd -r -g 10001 appuser \
+    && useradd -g appuser -u 10001 -m -d /home/appuser -s /usr/sbin/nologin appuser \
+    && chown -R appuser:appuser /app /data /home/appuser
+
+# Set default environment variables
+ENV FLASK_DEBUG=false \
+    GUNICORN_THREADS=16 \
+    TWEETMAPPER_PROJECTS_DIR=/data/projects \
+    TWEETMAPPER_ARCHIVE_DIR=/data/archive \
+    UPLOAD_FOLDER=/data/uploads
+
+# Expose port
+EXPOSE 5000
+
+# Entrypoint fixes /data ownership then drops privileges to appuser before
+# exec'ing the CMD below.
+COPY docker/docker-entrypoint.backend.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD python -c "import requests; requests.get('http://localhost:5000/health', timeout=5).raise_for_status()" || exit 1
+
+# Run with gunicorn for production.
+#
+# IMPORTANT: --workers 1 (single process) is required, not a perf knob.
+#
+# Streaming session state lives in a module-level dict in routes/streaming.py
+# (`_sessions`) which is per-process memory. With multiple workers, the
+# "one streaming session per project" guard at streaming.py:526 only sees
+# the *current* worker's sessions — gunicorn can route a follow-up
+# /streaming/<key>/start to a different worker that has no record of the
+# existing session, happily creates a second one, and twitterapi.io
+# rejects the second WebSocket with a 403 because their service enforces
+# one concurrent stream per API key. The user-visible symptom is
+# intermittent "Handshake status 403 Forbidden" errors that appear ONLY
+# after at least one successful streaming session has been created.
+#
+# A single worker eliminates the cross-worker race entirely. Concurrency
+# is preserved via the 16-thread pool (gthread): SSE streaming sits on a
+# dedicated thread, regular API traffic shares the rest. For a
+# single-tenant tool with file-based storage, the parallelism loss is
+# acceptable; the bug fix is not optional.
+#
+# If multi-worker is ever needed, the session registry MUST first be
+# moved off process memory (file sentinel with stale detection, Redis,
+# etc.) before bumping --workers.
+CMD ["sh", "-c", "exec gunicorn --config backend_api/gunicorn_config.py --bind 0.0.0.0:5000 --workers 1 --threads \"$GUNICORN_THREADS\" --worker-class gthread --timeout 120 --graceful-timeout 35 'backend_api.app:create_app()'"]

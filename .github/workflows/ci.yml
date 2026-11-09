@@ -1,0 +1,147 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Cancel superseded runs on the same ref.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (tests, py3.11)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'      # match the Docker image, not local 3.12
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r backend_api/requirements-dev.txt
+      - name: Byte-compile backend
+        run: python -m compileall backend_api backend_services
+      - name: Test backend
+        env:
+          TWITTERAPIIO_KEY: dummy
+          FLASK_SECRET_KEY: ci-test-secret
+        run: python -m pytest tests/ -q
+
+  frontend:
+    name: Frontend (typecheck, test, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend_ui/react-ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'          # supported LTS; matches the Docker builder
+          cache: npm
+          cache-dependency-path: frontend_ui/react-ui/package-lock.json
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+      - name: Typecheck
+        run: npx tsc --noEmit          # react-scripts test does NOT typecheck
+      - name: Test
+        env:
+          CI: 'true'
+        run: npm test -- --watchAll=false
+      - name: Build
+        env:
+          CI: 'true'
+        run: npm run build
+
+  setup-infrastructure:
+    name: Setup and CloudFormation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Check installer on minimum Python version
+        run: python -m unittest tests.test_setup tests.test_cloudformation_setup tests.test_buildx_setup
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install isolated infrastructure tooling
+        run: |
+          python -m venv /tmp/tweetmapper-cfnlint
+          /tmp/tweetmapper-cfnlint/bin/python -m pip install cfn-lint==1.60.0
+      - name: Validate CloudFormation partitions
+        run: /tmp/tweetmapper-cfnlint/bin/cfn-lint -t deploy/aws/tweetmapper.cloudformation.json -r us-east-1 us-gov-west-1 cn-north-1
+
+  docker-build:
+    name: Docker images build (no push)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install operation-check tooling
+        run: python -m pip install PyYAML==6.0.3
+      - name: Validate Compose configurations
+        run: |
+          docker compose --env-file .env.example -f docker/docker-compose.yml config --quiet
+          ENV_FILE=../.env.example docker compose --env-file .env.example -f docker/docker-compose.ec2.yml config --quiet
+      - name: Check storage operations and release routing without containers
+        run: python -m unittest scripts.test_operations -v
+      - uses: docker/setup-buildx-action@v3
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.backend
+          push: false
+          tags: tweetmapper-backend:ci
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Build frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.frontend
+          push: false
+          tags: tweetmapper-frontend:ci
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Verify isolated image startup and backend recreation
+        run: python scripts/verify_docker_runtime.py --backend-image tweetmapper-backend:ci --frontend-image tweetmapper-frontend:ci
+      - name: Check installer credential formatting in disposable containers
+        env:
+          TWEETMAPPER_SETUP_REAL_COMPOSE: '1'
+          TWEETMAPPER_SETUP_REAL_DOCKER: '1'
+        run: |
+          docker tag tweetmapper-backend:ci docker-tweetmapper-backend:latest
+          python -m unittest tests.test_setup
+
+  security:
+    name: Dependency audit (advisory)
+    runs-on: ubuntu-latest
+    # Advisory only — does not block merges. The known react-scripts/CRA
+    # advisories are tracked by the planned Vite migration.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: npm audit (frontend)
+        working-directory: frontend_ui/react-ui
+        run: npm audit --audit-level=high || true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: pip-audit (backend)
+        run: |
+          pip install pip-audit
+          pip-audit -r backend_api/requirements.txt || true

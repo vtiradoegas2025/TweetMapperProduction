@@ -1,0 +1,133 @@
+# ================================================
+# TweetMapper Docker Compose - Local Development
+# ================================================
+# Run with: docker compose --env-file .env -f docker/docker-compose.yml up -d --wait
+# Access at: http://localhost:9000
+# ================================================
+
+services:
+  # -----------------------
+  # Backend API (Flask)
+  # -----------------------
+  tweetmapper-backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    container_name: tweetmapper-backend
+    stop_grace_period: 45s
+    restart: unless-stopped
+    # Resource ceilings so a runaway render / export / parse can't exhaust the
+    # host. Generous defaults; override via .env for smaller/larger instances.
+    mem_limit: ${BACKEND_MEM_LIMIT:-3g}
+    cpus: ${BACKEND_CPUS:-2.0}
+    pids_limit: ${BACKEND_PIDS_LIMIT:-512}
+    environment:
+      - TZ=${TZ:-America/Chicago}
+      # Secret requirements are validated at app startup: AWS/gateway profiles
+      # can intentionally omit local secret values from this file entirely.
+      - TWEETMAPPER_SECRETS_PROVIDER=${TWEETMAPPER_SECRETS_PROVIDER:-environment}
+      - TWEETMAPPER_AWS_SECRET_ID=${TWEETMAPPER_AWS_SECRET_ID:-}
+      - AWS_REGION=${AWS_REGION:-}
+      - AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION:-}
+      - TWEETMAPPER_IDENTITY_MODE=${TWEETMAPPER_IDENTITY_MODE:-auto}
+      - FLASK_SECRET_KEY=${FLASK_SECRET_KEY:-}
+      - FLASK_SECRET_KEY_FALLBACKS=${FLASK_SECRET_KEY_FALLBACKS:-[]}
+      - FLASK_DEBUG=${FLASK_DEBUG:-false}
+      - CORS_ORIGINS=http://localhost:9000,http://localhost
+      - TRUSTED_PROXY_COUNT=${TRUSTED_PROXY_COUNT:-1}
+      - RATELIMIT_DEFAULT_PER_HOUR=${RATELIMIT_DEFAULT_PER_HOUR:-2000 per hour}
+      - RATELIMIT_DEFAULT_PER_DAY=${RATELIMIT_DEFAULT_PER_DAY:-20000 per day}
+      - GUNICORN_THREADS=${GUNICORN_THREADS:-16}
+      - MAX_CONCURRENT_JOBS=${MAX_CONCURRENT_JOBS:-8}
+      - MAX_CONCURRENT_JOBS_PER_ACTOR=${MAX_CONCURRENT_JOBS_PER_ACTOR:-2}
+      - TWEETMAPPER_IDENTITY_HEADER=${TWEETMAPPER_IDENTITY_HEADER:-}
+      - TWEETMAPPER_ADMIN_ACTORS=${TWEETMAPPER_ADMIN_ACTORS:-}
+      - AUTOMATION_SCHEDULER_ENABLED=${AUTOMATION_SCHEDULER_ENABLED:-true}
+      - QUEUE_DISPATCH_ENABLED=${QUEUE_DISPATCH_ENABLED:-true}
+      - TWITTER_ACCOUNT_MAX_REQUESTS_PER_DAY=${TWITTER_ACCOUNT_MAX_REQUESTS_PER_DAY:-2000}
+      - TWITTER_MANUAL_REQUEST_RESERVE=${TWITTER_MANUAL_REQUEST_RESERVE:-100}
+      - RADAR_ENABLED=${RADAR_ENABLED:-true}
+      - MAX_TWEET_RESULTS=${MAX_TWEET_RESULTS:-5000}
+      - MAX_SEARCHES_PER_MINUTE=${MAX_SEARCHES_PER_MINUTE:-60}
+      - MAX_ARCHIVE_WINDOW_DAYS=${MAX_ARCHIVE_WINDOW_DAYS:-31}
+      - MAX_HOURS_BACK=${MAX_HOURS_BACK:-744}
+      - MAX_RAW_QUERY_CHARS=${MAX_RAW_QUERY_CHARS:-2048}
+      - MAX_QUERY_TERMS=${MAX_QUERY_TERMS:-100}
+      - MAX_QUERY_TERM_CHARS=${MAX_QUERY_TERM_CHARS:-128}
+      - REALTIME_POLL_INTERVAL_SECONDS=${REALTIME_POLL_INTERVAL_SECONDS:-45}
+      - REALTIME_POLL_WINDOW_SECONDS=${REALTIME_POLL_WINDOW_SECONDS:-180}
+      - REALTIME_POLL_MAX_LIFETIME_SECONDS=${REALTIME_POLL_MAX_LIFETIME_SECONDS:-1800}
+      - REALTIME_POLL_MAX_RESULTS_PER_POLL=${REALTIME_POLL_MAX_RESULTS_PER_POLL:-100}
+      - TWEETMAPPER_PROJECTS_DIR=/data/projects
+      - TWEETMAPPER_ARCHIVE_DIR=/data/archive
+      - MAX_DAT_SNAPSHOTS_PER_PROJECT=${MAX_DAT_SNAPSHOTS_PER_PROJECT:-0}
+      - UPLOAD_FOLDER=/data/uploads
+      # Twitter API
+      - TWITTERAPIIO_KEY=${TWITTERAPIIO_KEY:-}
+      - STREAMING_RULE_API_TIMEOUT_SECONDS=${STREAMING_RULE_API_TIMEOUT_SECONDS:-10}
+      - STREAMING_RULE_INTERVAL_SECONDS=${STREAMING_RULE_INTERVAL_SECONDS:-1}
+      - STREAMING_CONNECT_TIMEOUT_SECONDS=${STREAMING_CONNECT_TIMEOUT_SECONDS:-8}
+      - STREAMING_IDLE_TIMEOUT_SECONDS=${STREAMING_IDLE_TIMEOUT_SECONDS:-600}
+      - STREAMING_MAX_LIFETIME_SECONDS=${STREAMING_MAX_LIFETIME_SECONDS:-86400}
+      - STREAMING_WATCHDOG_INTERVAL_SECONDS=${STREAMING_WATCHDOG_INTERVAL_SECONDS:-60}
+      - STREAMING_MAX_SUBSCRIBERS_PER_SESSION=${STREAMING_MAX_SUBSCRIBERS_PER_SESSION:-10}
+      - DAT_CONTENT_CHECK_INTERVAL_SECONDS=${DAT_CONTENT_CHECK_INTERVAL_SECONDS:-300}
+      - DAT_CONTENT_CHECK_MAX_FEATURES=${DAT_CONTENT_CHECK_MAX_FEATURES:-5000}
+      - DAT_ATTACHMENT_CHECK_MAX_IDS=${DAT_ATTACHMENT_CHECK_MAX_IDS:-1000}
+      - RADAR_DEALIAS_VELOCITY=${RADAR_DEALIAS_VELOCITY:-true}
+      # GeoServer (optional - leave empty if not using)
+      - GEOSERVER_URL=${GEOSERVER_URL:-}
+      - GEOSERVER_USER=${GEOSERVER_USER:-}
+      - GEOSERVER_PASSWORD=${GEOSERVER_PASSWORD:-}
+      - GEOSERVER_WORKSPACE=${GEOSERVER_WORKSPACE:-tweetmapper}
+      - GEOSERVER_DATASTORE=${GEOSERVER_DATASTORE:-tweetmapper_store}
+      - GEOSERVER_TIMEOUT=${GEOSERVER_TIMEOUT:-300}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - AUDIT_LOG_ENABLED=${AUDIT_LOG_ENABLED:-true}
+      - AUDIT_LOG_RETENTION_DAYS=${AUDIT_LOG_RETENTION_DAYS:-30}
+      - AUDIT_LOG_MAX_BYTES_PER_PROJECT=${AUDIT_LOG_MAX_BYTES_PER_PROJECT:-52428800}
+    volumes:
+      - tweetmapper-data:/data
+    ports:
+      - "5001:5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:5000/health', timeout=5).raise_for_status()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # -----------------------
+  # Frontend (React + nginx)
+  # -----------------------
+  tweetmapper-frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+      args:
+        - REACT_APP_API_URL=/api
+        - REACT_APP_BASE_PATH=/
+        - PUBLIC_URL=
+    container_name: tweetmapper-frontend
+    restart: unless-stopped
+    mem_limit: ${FRONTEND_MEM_LIMIT:-256m}
+    cpus: ${FRONTEND_CPUS:-0.5}
+    pids_limit: ${FRONTEND_PIDS_LIMIT:-256}
+    ports:
+      - "9000:80"
+    depends_on:
+      tweetmapper-backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+# -----------------------
+# Volumes
+# -----------------------
+volumes:
+  tweetmapper-data:
+    driver: local

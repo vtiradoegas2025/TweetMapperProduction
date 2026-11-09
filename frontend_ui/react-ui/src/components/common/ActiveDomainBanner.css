@@ -1,0 +1,135 @@
+.active-domain-banner {
+  padding: 0.2rem 0.75rem;
+  border-bottom: 1px solid var(--tm-border-secondary);
+  font-size: 0.78rem;
+  display: flex;
+  align-items: center;
+  line-height: 1.2;
+}
+
+/* Empty state - no domain configured */
+.active-domain-banner.empty {
+  background: var(--tm-bg-tertiary);
+  color: var(--tm-text-tertiary);
+}
+
+/* Configured but not executed */
+.active-domain-banner.configured {
+  background: #fef3c7;
+  border-bottom-color: #f59e0b;
+  color: #92400e;
+}
+
+/* Executed and active */
+.active-domain-banner.executed {
+  background: #d1fae5;
+  border-bottom-color: #10b981;
+  color: #065f46;
+}
+
+.banner-empty {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.banner-icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.banner-text {
+  font-style: italic;
+}
+
+.banner-content {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  flex-wrap: nowrap;
+}
+
+.banner-status {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.banner-label {
+  white-space: nowrap;
+}
+
+.banner-details {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: nowrap;
+}
+
+.banner-detail {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  white-space: nowrap;
+}
+
+.detail-label {
+  color: inherit;
+  opacity: 0.7;
+  font-weight: 500;
+}
+
+.detail-value {
+  font-weight: 500;
+}
+
+.executed-at {
+  padding-left: 0.4rem;
+  border-left: 1px solid currentColor;
+  opacity: 0.8;
+}
+
+.banner-layers {
+  margin-left: auto;
+  padding-left: 0.6rem;
+  border-left: 1px solid currentColor;
+  opacity: 0.8;
+}
+
+.layers-summary {
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: help;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+  .banner-content {
+    gap: 0.6rem;
+  }
+
+  .banner-details {
+    gap: 0.5rem;
+  }
+
+  .banner-layers {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .active-domain-banner {
+    padding: 0.2rem 0.6rem;
+    font-size: 0.72rem;
+  }
+
+  .executed-at {
+    display: none;
+  }
+}

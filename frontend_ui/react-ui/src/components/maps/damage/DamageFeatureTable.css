@@ -1,0 +1,104 @@
+/* DAT damage points feature table (sidebar) */
+.dat-table {
+  margin-top: 10px;
+}
+
+.dat-table-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.dat-table-caret {
+  color: #888;
+  font-weight: 700;
+}
+
+.dat-table-body {
+  margin-top: 6px;
+}
+
+.dat-table-controls {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.dat-table-search {
+  flex: 1;
+  font-size: 12px;
+  padding: 3px 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  min-width: 0;
+}
+
+.dat-table-controls select {
+  font-size: 12px;
+  padding: 3px 4px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.dat-table-scroll {
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid #eee;
+  border-radius: 4px;
+}
+
+.dat-table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.dat-table-scroll tr {
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.dat-table-scroll tr.clickable {
+  cursor: pointer;
+}
+
+.dat-table-scroll tr.clickable:hover {
+  background: #eef5ff;
+}
+
+.dat-table-scroll td {
+  padding: 4px 6px;
+  vertical-align: top;
+}
+
+.dat-table-ef {
+  display: inline-block;
+  min-width: 30px;
+  text-align: center;
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 11px;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+.dat-table-damage {
+  width: 100%;
+  color: #222;
+}
+
+.dat-table-date {
+  color: #888;
+  white-space: nowrap;
+}
+
+.dat-table-more {
+  padding: 4px 6px;
+  color: #888;
+  font-size: 11px;
+}

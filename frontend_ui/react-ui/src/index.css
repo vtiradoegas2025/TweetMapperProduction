@@ -1,0 +1,474 @@
+/* ===== Theme Variables ===== */
+:root {
+  /* Page & Surface */
+  --tm-bg-page: #f8fafc;
+  --tm-bg-surface: #ffffff;
+  --tm-bg-secondary: #f1f5f9;
+  --tm-bg-tertiary: #f9fafb;
+  --tm-bg-hover: #f3f4f6;
+
+  /* Text */
+  --tm-text-primary: #0f172a;
+  --tm-text-secondary: #374151;
+  --tm-text-tertiary: #64748b;
+  --tm-text-faint: #94a3b8;
+  --tm-text-heading: #1e293b;
+
+  /* Borders */
+  --tm-border: #e2e8f0;
+  --tm-border-secondary: #e5e7eb;
+  --tm-border-strong: #cbd5e1;
+  --tm-border-input: #d1d5db;
+
+  /* Accent (Slate — neutral, non-blue) */
+  --tm-accent: #475569;
+  --tm-accent-hover: #334155;
+  --tm-accent-light: #f1f5f9;
+  --tm-accent-muted: #e2e8f0;
+  --tm-accent-text: #334155;
+
+  /* Input */
+  --tm-input-bg: #ffffff;
+  --tm-input-text: #111827;
+
+  /* Shadows */
+  --tm-shadow-sm: rgba(0, 0, 0, 0.08);
+  --tm-shadow-md: rgba(0, 0, 0, 0.1);
+  --tm-shadow-lg: rgba(0, 0, 0, 0.15);
+
+  /* Disabled */
+  --tm-disabled-bg: #9ca3af;
+
+  /* Motion — one vocabulary for the whole app */
+  --tm-duration-fast: 150ms;
+  --tm-duration: 200ms;
+  --tm-ease: cubic-bezier(0.4, 0, 0.2, 1);        /* hover / color changes */
+  --tm-ease-out: cubic-bezier(0.23, 1, 0.32, 1);  /* enter / press feedback */
+
+  /* Reusable interaction transitions (explicit props, never `all`) */
+  --tm-transition:
+    background-color var(--tm-duration-fast) var(--tm-ease),
+    border-color var(--tm-duration-fast) var(--tm-ease),
+    color var(--tm-duration-fast) var(--tm-ease),
+    box-shadow var(--tm-duration-fast) var(--tm-ease),
+    opacity var(--tm-duration-fast) var(--tm-ease),
+    transform var(--tm-duration-fast) var(--tm-ease-out);
+  --tm-transition-med:
+    background-color var(--tm-duration) var(--tm-ease),
+    border-color var(--tm-duration) var(--tm-ease),
+    color var(--tm-duration) var(--tm-ease),
+    box-shadow var(--tm-duration) var(--tm-ease),
+    opacity var(--tm-duration) var(--tm-ease),
+    transform var(--tm-duration) var(--tm-ease-out);
+}
+
+[data-theme="dark"] {
+  --tm-bg-page: #0a0a0a;
+  --tm-bg-surface: #141414;
+  --tm-bg-secondary: #1c1c1c;
+  --tm-bg-tertiary: #121212;
+  --tm-bg-hover: #222222;
+
+  --tm-text-primary: #e5e5e5;
+  --tm-text-secondary: #a3a3a3;
+  --tm-text-tertiary: #737373;
+  --tm-text-faint: #525252;
+  --tm-text-heading: #d4d4d4;
+
+  --tm-border: #1c1c1c;
+  --tm-border-secondary: #1a1a1a;
+  --tm-border-strong: #2e2e2e;
+  --tm-border-input: #2e2e2e;
+
+  --tm-accent: #64748b;
+  --tm-accent-hover: #475569;
+  --tm-accent-light: #1e293b;
+  --tm-accent-muted: #334155;
+  --tm-accent-text: #e2e8f0;
+
+  --tm-input-bg: #121212;
+  --tm-input-text: #e5e5e5;
+
+  --tm-shadow-sm: rgba(0, 0, 0, 0.5);
+  --tm-shadow-md: rgba(0, 0, 0, 0.6);
+  --tm-shadow-lg: rgba(0, 0, 0, 0.7);
+
+  --tm-disabled-bg: #374151;
+}
+
+/* ===== Dark Mode Badge Overrides ===== */
+[data-theme="dark"] .badge-storage,
+[data-theme="dark"] .status-local {
+  background: #172554;
+  color: #93c5fd;
+  border-color: #1e3a8a;
+}
+
+[data-theme="dark"] .badge-domain-active,
+[data-theme="dark"] .status-published,
+[data-theme="dark"] .collection-published-badge {
+  background: #052e16;
+  color: #86efac;
+  border-color: #14532d;
+}
+
+[data-theme="dark"] .badge-geoserver-active {
+  background: #172554;
+  color: #93c5fd;
+  border-color: #1e3a8a;
+}
+
+[data-theme="dark"] .collection-source-streaming {
+  background: #450a0a;
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .collection-source-archive {
+  background: #1e1b4b;
+  color: #c7d2fe;
+}
+
+[data-theme="dark"] .domain-info {
+  background: #052e16;
+  border-color: #14532d;
+  color: #86efac;
+}
+
+[data-theme="dark"] .domain-info h3,
+[data-theme="dark"] .domain-info-title,
+[data-theme="dark"] .domain-details p,
+[data-theme="dark"] .domain-details span {
+  color: #86efac;
+}
+
+[data-theme="dark"] .domain-warning {
+  background: #451a03;
+  border-color: #78350f;
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .domain-file-notice {
+  background: #1c1c1c;
+  border-color: #2e2e2e;
+}
+
+[data-theme="dark"] .domain-file-notice .notice-content strong {
+  color: #d4d4d4;
+}
+
+[data-theme="dark"] .tag-location {
+  background: #052e16;
+  color: #86efac;
+}
+
+[data-theme="dark"] .tag-blocked {
+  background: #450a0a;
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .tweet-stats,
+[data-theme="dark"] .job-progress-section {
+  background: #1c1c1c;
+  border-color: #2e2e2e;
+}
+
+[data-theme="dark"] .job-status,
+[data-theme="dark"] .tweet-stats p {
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .collection-locked-notice {
+  background: #1c1c1c;
+  border-color: #2e2e2e;
+  color: #a3a3a3;
+}
+
+[data-theme="dark"] .collection-locked-content strong {
+  color: #d4d4d4;
+}
+
+[data-theme="dark"] .message-success {
+  background: #052e16;
+  color: #86efac;
+  border-color: #14532d;
+}
+
+[data-theme="dark"] .message-error,
+[data-theme="dark"] .toast-error {
+  background: #450a0a;
+  color: #fca5a5;
+  border-color: #7f1d1d;
+}
+
+[data-theme="dark"] .toast-success {
+  background: #052e16;
+  color: #86efac;
+  border-color: #14532d;
+}
+
+[data-theme="dark"] .delete-warnings {
+  background: #451a03;
+  border-color: #78350f;
+}
+
+[data-theme="dark"] .delete-warnings h4 {
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .delete-warnings li {
+  color: #fcd34d;
+}
+
+[data-theme="dark"] .modal-warning {
+  background: #451a03;
+  border-color: #78350f;
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .locked-badge {
+  background: #451a03;
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .executed-badge {
+  background: #052e16;
+  color: #86efac;
+}
+
+/* Stat boxes with semantic colors */
+[data-theme="dark"] .stat-box.stat-exact,
+[data-theme="dark"] .stat-item.stat-exact {
+  background: #052e16;
+  border-color: #14532d;
+}
+
+[data-theme="dark"] .stat-box.stat-exact .stat-number,
+[data-theme="dark"] .stat-item.stat-exact .stat-value {
+  color: #86efac;
+}
+
+[data-theme="dark"] .stat-box.stat-approx,
+[data-theme="dark"] .stat-item.stat-approx {
+  background: #451a03;
+  border-color: #78350f;
+}
+
+[data-theme="dark"] .stat-box.stat-approx .stat-number,
+[data-theme="dark"] .stat-item.stat-approx .stat-value {
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .stat-box.stat-unknown,
+[data-theme="dark"] .stat-item.stat-unknown {
+  background: #450a0a;
+  border-color: #7f1d1d;
+}
+
+[data-theme="dark"] .stat-box.stat-unknown .stat-number,
+[data-theme="dark"] .stat-item.stat-unknown .stat-value {
+  color: #fca5a5;
+}
+
+/* Warning/info panels */
+[data-theme="dark"] .unsaved-indicator {
+  background: #451a03;
+  border-color: #78350f;
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .placeholder-warning {
+  background: #451a03;
+  border-color: #78350f;
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .collection-drop-breakdown {
+  background: #451a03;
+  border-color: #78350f;
+}
+
+[data-theme="dark"] .drop-breakdown-label,
+[data-theme="dark"] .drop-breakdown-label strong {
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .drop-breakdown-chip {
+  background: #78350f;
+  color: #fcd34d;
+  border-color: #92400e;
+}
+
+/* Export cards */
+[data-theme="dark"] .export-card.export-primary {
+  background: #1c1c1c;
+  border-color: #2e2e2e;
+}
+
+[data-theme="dark"] .export-card.export-primary:hover {
+  background: #222222;
+  border-color: #3b82f6;
+}
+
+[data-theme="dark"] .export-card.export-bundle {
+  background: linear-gradient(135deg, #451a03 0%, #78350f 100%);
+  border-color: #92400e;
+}
+
+[data-theme="dark"] .export-card.export-bundle:hover {
+  background: linear-gradient(135deg, #78350f 0%, #92400e 100%);
+  border-color: #b45309;
+}
+
+/* Log stat cards */
+[data-theme="dark"] .log-stat-card {
+  background: #1c1c1c;
+  border-color: #2e2e2e;
+}
+
+[data-theme="dark"] .log-stat-value {
+  color: #93c5fd;
+}
+
+/* Active domain banner in dark mode */
+[data-theme="dark"] .active-domain-banner.empty {
+  background: var(--tm-bg-tertiary);
+  color: var(--tm-text-tertiary);
+}
+
+[data-theme="dark"] .active-domain-banner.configured {
+  background: #451a03;
+  border-bottom-color: #78350f;
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .active-domain-banner.executed {
+  background: #052e16;
+  border-bottom-color: #14532d;
+  color: #86efac;
+}
+
+/* Pricing highlight */
+[data-theme="dark"] .pricing-row.highlight {
+  background: #451a03;
+}
+
+/* Usage estimate */
+[data-theme="dark"] .usage-estimate {
+  background: #052e16;
+}
+
+[data-theme="dark"] .usage-estimate strong {
+  color: #86efac;
+}
+
+[data-theme="dark"] .usage-estimate p {
+  color: #34d399;
+}
+
+/* Delete confirm match */
+[data-theme="dark"] .delete-confirm-section input.confirm-match {
+  border-color: #16a34a;
+  background: #052e16;
+}
+
+/* Collection item hover in dark */
+[data-theme="dark"] .collection-item:hover {
+  background: #222222;
+}
+
+/* Guided preset cards in dark mode */
+[data-theme="dark"] .preset-card:hover {
+  background: #222222;
+}
+
+[data-theme="dark"] .preset-warning {
+  color: #fca5a5;
+}
+
+/* ===== Global Styles ===== */
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--tm-bg-page);
+  color: var(--tm-text-primary);
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+/* Leaflet CSS fixes */
+.leaflet-container {
+  font-family: inherit;
+}
+
+/* ===== Global Interaction Polish ===== */
+
+/* Press feedback: buttons confirm they heard the press.
+   Class-specific transitions (which now include transform) win the cascade;
+   this base only reaches buttons that lack their own transition. */
+button {
+  transition: transform var(--tm-duration-fast) var(--tm-ease-out);
+}
+
+button:active,
+[role="button"]:active {
+  transform: scale(0.97);
+}
+
+/* Keyboard focus ring for pressables/links (native form fields keep their own
+   focus styling). :focus-visible shows the ring for keyboard, not mouse-click. */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--tm-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Canonical spinner keyframe (deduped from component CSS) */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Respect reduced-motion: near-instant, no movement. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ===== Form Controls ===== */
+
+/* Native checkboxes, radios, and range sliders inherit the slate accent
+   instead of the browser's default blue. */
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: var(--tm-accent);
+}
+
+input[type="range"] {
+  cursor: pointer;
+}
+input[type="range"]:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+select {
+  cursor: pointer;
+}

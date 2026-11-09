@@ -1,0 +1,46 @@
+# TweetMapper Backend Dependencies (runtime)
+# ===========================================
+# Pinned for reproducible builds. The image targets Python 3.11 (see
+# .python-version at repo root); every version below ships a 3.11 wheel.
+# Dev/test-only deps live in requirements-dev.txt.
+#
+# These are a partial (direct-dependency) lock. For a full hash-pinned
+# transitive lock, adopt pip-tools and run on Python 3.11:
+#   pip install pip-tools
+#   pip-compile --generate-hashes -o requirements.txt requirements.in
+
+# Web Framework
+flask==3.1.3
+flask-cors==6.0.5
+flask-limiter==4.1.1
+werkzeug==3.1.8
+
+# Geospatial Processing
+geopandas==1.1.4
+shapely==2.1.2
+pandas==3.0.3
+
+# XML hardening — defused parser for untrusted KML uploads (entity-expansion /
+# quadratic-blowup DoS protection). See backend_api/utils/kml_parser.py.
+defusedxml==0.7.1
+
+# HTTP Client (for Twitter API, GeoServer)
+requests==2.34.2
+
+# Startup-only EC2 instance-role access to AWS Secrets Manager (optional mode).
+# Match aiobotocore's botocore range used by the existing Py-ART/s3fs stack.
+boto3==1.43.117
+
+# Post-event radar viewer (NEXRAD Level II loops; gated by RADAR_ENABLED).
+# HEAVY: arm_pyart pulls numpy/scipy/netCDF4 and matplotlib pulls Pillow, adding
+# ~300-500MB to the image. pyproj is already present (geopandas). Imported
+# lazily, only inside the render job (backend_services/nexrad/render.py), so the
+# rest of the app never pays the import cost. Set RADAR_ENABLED=false to disable.
+arm_pyart==2.2.0
+matplotlib==3.10.5
+
+# WebSocket Client (for twitterapi.io streaming)
+websocket-client==1.9.0
+
+# Production WSGI Server
+gunicorn==26.0.0

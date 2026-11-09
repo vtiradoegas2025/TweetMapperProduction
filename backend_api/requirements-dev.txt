@@ -1,0 +1,7 @@
+# Dev / test dependencies — NOT installed into the production image.
+# Install alongside the runtime deps:
+#   pip install -r backend_api/requirements.txt -r backend_api/requirements-dev.txt
+-r requirements.txt
+
+pytest==9.1.1
+PyYAML==6.0.3

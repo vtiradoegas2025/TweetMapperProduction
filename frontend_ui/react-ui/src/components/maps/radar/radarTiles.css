@@ -1,0 +1,3 @@
+/* The candidate layer is hidden until its visible tiles are ready. Suppress
+   Leaflet's per-tile fade so an atomic frame swap cannot briefly turn blank. */
+.radar-tile-viewport img.leaflet-tile { opacity:1 !important; transition:none !important; }

@@ -1,0 +1,424 @@
+/* "Damage (DAT)" sidebar section — refined dark instrument styling.
+   Neutral slate via --tm-* tokens; the semantic EF-scale colors are the only
+   saturated hues. Amber/red accents are theme-adaptive via color-mix so they
+   read on both dark and light surfaces. No emojis. All class names and
+   behavior preserved. */
+
+.dat-controls .dat-sync-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.dat-date-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.dat-date-inputs label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tm-text-tertiary);
+  line-height: 1.4;
+}
+
+.dat-date-inputs label > span { white-space: nowrap; }
+
+.dat-date-inputs input[type='date'] {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  box-sizing: border-box;
+  font-size: 12px;
+  font-family: inherit;
+  text-transform: none;
+  padding: 5px 6px;
+  border: 1px solid var(--tm-border-input);
+  border-radius: 6px;
+  background: var(--tm-input-bg);
+  color: var(--tm-input-text);
+  color-scheme: light;
+  transition: var(--tm-transition);
+}
+[data-theme="dark"] .dat-date-inputs input[type='date'] { color-scheme: dark; }
+.dat-date-inputs input[type='date']:focus {
+  outline: none;
+  border-color: var(--tm-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tm-accent) 25%, transparent);
+}
+
+.dat-sync-btn {
+  width: 100%;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.dat-controls .dat-sync-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tm-accent) 86%, white);
+}
+
+.dat-auto {
+  margin: 6px 0 10px;
+  font-size: 12px;
+}
+
+.dat-msg {
+  font-size: 12px;
+  color: var(--tm-text-secondary);
+  margin: 8px 0;
+}
+
+.dat-msg.dat-error {
+  color: color-mix(in srgb, #ef4444, var(--tm-text-primary) 22%);
+}
+
+.dat-msg.dat-empty {
+  color: var(--tm-text-tertiary);
+  font-style: italic;
+  padding: 10px 12px;
+  background: var(--tm-bg-page);
+  border: 1px dashed var(--tm-border-strong);
+  border-radius: 6px;
+}
+
+/* Status readout — grouped in a subtly recessed block */
+.dat-status {
+  font-size: 12px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  background: var(--tm-bg-page);
+  border: 1px solid var(--tm-border);
+  border-radius: 6px;
+}
+
+.dat-synced {
+  color: var(--tm-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.dat-counts {
+  margin-top: 3px;
+  color: var(--tm-text-primary);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.dat-new {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, #f59e0b 14%, var(--tm-bg-surface));
+  border: 1px solid color-mix(in srgb, #f59e0b 32%, transparent);
+  color: color-mix(in srgb, #f59e0b 55%, var(--tm-text-primary));
+}
+
+.dat-snapshot-select {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 12px;
+}
+
+.dat-snapshot-select label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tm-text-tertiary);
+}
+
+.dat-snapshot-select select {
+  width: 100%;
+  min-width: 0;
+  font-size: 12px;
+  text-transform: none;
+  padding: 5px 6px;
+  border: 1px solid var(--tm-border-input);
+  border-radius: 6px;
+  background: var(--tm-input-bg);
+  color: var(--tm-input-text);
+  transition: var(--tm-transition);
+}
+.dat-snapshot-select select:focus {
+  outline: none;
+  border-color: var(--tm-accent);
+}
+
+.dat-pinned-note {
+  flex-shrink: 0;
+  align-self: flex-end;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: color-mix(in srgb, #f59e0b 55%, var(--tm-text-primary));
+  background: color-mix(in srgb, #f59e0b 14%, var(--tm-bg-surface));
+  border: 1px solid color-mix(in srgb, #f59e0b 32%, transparent);
+}
+
+.dat-layer-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.dat-attribute-filters {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.dat-attribute-filters > label:not(.filter-checkbox) {
+  display: grid;
+  gap: 4px;
+  color: var(--tm-text-secondary);
+  font-size: 12px;
+}
+
+.dat-attribute-filters select,
+.dat-attribute-filters input[type='search'] {
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--tm-border-input);
+  border-radius: 5px;
+  background: var(--tm-input-bg);
+  color: var(--tm-input-text);
+}
+
+.dat-layer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dat-layer-row .filter-checkbox {
+  flex: 1;
+  min-width: 0;
+}
+
+.dat-layer-count {
+  color: var(--tm-text-tertiary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dat-opacity {
+  width: 72px;
+  flex-shrink: 0;
+}
+
+/* EF scale — semantic swatch colors on neutral pill chips */
+.dat-ef {
+  margin-top: 12px;
+}
+
+.dat-ef-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tm-text-tertiary);
+}
+
+.dat-ef-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.dat-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--tm-accent-text);
+  cursor: pointer;
+  transition: var(--tm-transition);
+}
+.dat-link:hover {
+  color: var(--tm-text-primary);
+  text-decoration: underline;
+}
+
+.dat-ef-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dat-ef-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 9px 3px 7px;
+  border: 1px solid var(--tm-border-strong);
+  border-radius: 999px;
+  background: var(--tm-bg-secondary);
+  color: var(--tm-text-secondary);
+  cursor: pointer;
+  transition: var(--tm-transition);
+}
+.dat-ef-chip:hover {
+  border-color: var(--tm-text-faint);
+  color: var(--tm-text-primary);
+}
+.dat-ef-chip.off {
+  opacity: 0.4;
+}
+
+.dat-ef-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+}
+
+.dat-time {
+  margin: 12px 0;
+}
+
+.dat-time-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tm-text-tertiary);
+}
+
+.dat-time-value {
+  color: var(--tm-text-secondary);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.dat-time-reset {
+  margin-left: 6px;
+}
+
+.dat-time input[type='range'] {
+  width: 100%;
+}
+
+.dat-selection {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 10px 0;
+  padding: 6px 10px;
+  background: var(--tm-accent-light);
+  border: 1px solid var(--tm-accent-muted);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--tm-accent-text);
+}
+
+.dat-selection-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* Secondary/export actions — ghost style, sits below the primary sync button */
+.dat-export-btn {
+  width: 100%;
+  margin-top: 10px;
+}
+.dat-controls .dat-export-btn {
+  background: transparent;
+  border: 1px solid var(--tm-border-strong);
+  color: var(--tm-text-secondary);
+  box-shadow: none;
+  transition: var(--tm-transition);
+}
+.dat-controls .dat-export-btn:hover:not(:disabled) {
+  background: var(--tm-bg-hover);
+  border-color: var(--tm-text-faint);
+  color: var(--tm-text-primary);
+}
+.dat-controls .dat-export-btn + .dat-export-btn {
+  margin-top: 6px;
+}
+
+/* Light popup for line/polygon features (bound via onEachFeature, on white map) */
+.dat-line-popup {
+  font-size: 13px;
+  color: #1a1a1a;
+}
+
+/* DAT point markers — inverted-triangle divIcons (NOAA DAT symbology).
+   Strip the default divIcon white box; the inline SVG provides the shape. */
+.dat-tri-icon {
+  background: transparent;
+  border: none;
+}
+
+.dat-tri-changed {
+  animation: dat-change-pulse 0.8s ease-in-out 6;
+}
+
+@keyframes dat-change-pulse {
+  0%, 100% { transform: scale(1); filter: none; }
+  50% { transform: scale(1.7); filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 9px #f59e0b); }
+}
+
+.dat-box-select-control button {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: var(--tm-bg-surface, #fff);
+  color: var(--tm-text-primary, #0f172a);
+  font-size: 21px;
+  line-height: 28px;
+  cursor: pointer;
+}
+
+.dat-box-select-control button.active {
+  background: #f59e0b;
+  color: #1c1917;
+}
+
+.dat-box-select-active {
+  cursor: crosshair;
+}
+.dat-comparison { margin: .8rem 0; font-size:.78rem; }
+.dat-comparison label { display:block; margin:.5rem 0; }
+.dat-comparison select { width:100%; margin-top:.3rem; }
+.dat-diff-results { max-height:260px; overflow:auto; line-height:1.5; }
+.dat-diff-results details { border-bottom:1px solid var(--tm-border); padding:.4rem 0; }
+.dat-review { border-top:1px solid var(--tm-border); margin-top:.75rem; padding-top:.5rem; font-size:.78rem; }
+.dat-review label { display:block; margin:.6rem 0; }
+.dat-review textarea,.dat-review select { box-sizing:border-box; width:100%; background:var(--tm-input-bg); color:var(--tm-input-text); border:1px solid var(--tm-border-input); border-radius:4px; padding:.4rem; font:inherit; }
+.dat-review .workspace-actions { gap:.35rem; }
+.dat-review button { font-size:.72rem; padding:.3rem .45rem; }
+.dat-teammate-note { padding:.5rem 0; border-top:1px solid var(--tm-border); }
+.dat-teammate-note p { white-space:pre-wrap; overflow-wrap:anywhere; }

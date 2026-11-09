@@ -1,0 +1,55 @@
+/* "New DAT data available" banner, floated over the top of the map */
+.dat-alert {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 24px);
+  padding: 8px 12px;
+  background: #fff6e0;
+  border: 1px solid #f0c674;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  font-size: 13px;
+  color: #6b4500;
+}
+
+.dat-alert-text {
+  font-weight: 500;
+}
+
+.dat-alert-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dat-alert-update {
+  background: #f0a500;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dat-alert-update:hover {
+  background: #d99000;
+}
+
+.dat-alert-dismiss {
+  background: transparent;
+  border: none;
+  color: #8a5b00;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}

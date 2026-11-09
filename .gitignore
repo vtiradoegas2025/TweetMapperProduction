@@ -1,0 +1,201 @@
+# =========================
+# TweetMapper .gitignore
+# =========================
+
+# -----------------------
+# Python
+# -----------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+.env.local
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Runtime version pins are source-controlled for reproducible environments.
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# -----------------------
+# Node.js / React
+# -----------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnp
+.pnp.js
+
+# Build outputs (keep for reference, but exclude from git)
+frontend_ui/react-ui/build/
+frontend_ui/react-ui/coverage/
+frontend_ui/react-ui/.eslintcache
+frontend_ui/react-ui/.parcel-cache/
+frontend_ui/react-ui/.turbo/
+
+# -----------------------
+# Environment & Secrets
+# -----------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+.tweetmapper/
+.aws/
+.ssh/
+keys/
+
+# -----------------------
+# IDE & Editors
+# -----------------------
+.cursor/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# -----------------------
+# OS Files
+# -----------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# -----------------------
+# Logs & Temp Files
+# -----------------------
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.temp
+
+# -----------------------
+# Data & Archives
+# -----------------------
+# Keep all local data out of git (tracked sentinel kept)
+/data/
+!data/.gitkeep
+/backups/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Tweet data files (can be large)
+*.jsonl
+
+# KMZ exports generated for analysis
+kmzDesktop
+*.kmz
+*.kml
+*.zip
+
+# -----------------------
+# Docker
+# -----------------------
+.docker/
+
+# Traefik SSL certificates
+letsencrypt/
+acme.json
+
+# -----------------------
+# Legacy (deprecated, safe to remove)
+# -----------------------
+legacy/
+
+# -----------------------
+# Misc
+# -----------------------
+*.bak
+*.backup
+*.orig
+
+# -----------------------
+# Dev / analysis artifacts (never commit; keep these local only)
+# -----------------------
+/fusion-fable-main/
+/fusion.md
+fusion-runs/
+
+# Screenshots — macOS "Screenshot ….png" / "Screen Shot ….png" and any
+# screenshots/ dir. Real app assets (e.g. frontend public/logo*.png) are
+# intentionally NOT matched by these patterns.
+Screenshot*.png
+Screen Shot*.png
+screenshot*.png
+screenshots/
+
+# Visible, versioned maintenance instructions.
+!AGENTS.md
+!CLAUDE.md

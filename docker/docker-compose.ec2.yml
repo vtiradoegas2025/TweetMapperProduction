@@ -1,0 +1,101 @@
+services:
+  tweetmapper-backend:
+    # CD pulls this pre-built, tagged image; local `up --build` still builds.
+    image: ${BACKEND_IMAGE:-ghcr.io/disasterimaging/tweetmapper-backend:latest}
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    container_name: tweetmapper-backend
+    stop_grace_period: 45s
+    restart: unless-stopped
+    # Resource ceilings so a runaway render / export / parse can't exhaust the
+    # host. Generous defaults; override via env for your instance size.
+    mem_limit: ${BACKEND_MEM_LIMIT:-3g}
+    cpus: ${BACKEND_CPUS:-2.0}
+    pids_limit: ${BACKEND_PIDS_LIMIT:-512}
+    networks:
+      - app
+      - traefik
+    env_file:
+      # Local dev uses ../.env; on EC2 set ENV_FILE=/etc/tweetmapper/.env (CD does).
+      # AWS mode uses the metadata-only deploy/aws/runtime.env.example profile;
+      # secret values are fetched by the application through the instance role.
+      - ${ENV_FILE:-../.env}
+    environment:
+      - FLASK_DEBUG=false
+      - GUNICORN_THREADS=${GUNICORN_THREADS:-16}
+      - STREAMING_MAX_SUBSCRIBERS_PER_SESSION=${STREAMING_MAX_SUBSCRIBERS_PER_SESSION:-10}
+      - CORS_ORIGINS=https://geoserver.disasterimaging.com
+      - TWEETMAPPER_PROJECTS_DIR=/data/projects
+      - TWEETMAPPER_ARCHIVE_DIR=/data/archive
+      - MAX_DAT_SNAPSHOTS_PER_PROJECT=${MAX_DAT_SNAPSHOTS_PER_PROJECT:-0}
+      - UPLOAD_FOLDER=/data/uploads
+    volumes:
+      - tweetmapper-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:5000/health', timeout=5).raise_for_status()"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${TRAEFIK_NETWORK:-traefik}"
+      - "traefik.http.routers.tweetmapper-api.rule=Host(`geoserver.disasterimaging.com`) && (PathPrefix(`/geoserver/TweetMapper/api`) || Path(`/geoserver/TweetMapper/health`))"
+      - "traefik.http.routers.tweetmapper-api.entrypoints=websecure"
+      - "traefik.http.routers.tweetmapper-api.tls.certresolver=myresolver"
+      - "traefik.http.routers.tweetmapper-api.priority=300"
+      - "traefik.http.routers.tweetmapper-api.middlewares=${TWEETMAPPER_API_MIDDLEWARES:-tweetmapper-api-strip}"
+      - "traefik.http.middlewares.tweetmapper-api-strip.stripprefix.prefixes=/geoserver/TweetMapper"
+      - "traefik.http.services.tweetmapper-api.loadbalancer.server.port=5000"
+
+  tweetmapper-frontend:
+    image: ${FRONTEND_IMAGE:-ghcr.io/disasterimaging/tweetmapper-frontend:latest}
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+      args:
+        - REACT_APP_API_URL=/geoserver/TweetMapper/api
+        - REACT_APP_BASE_PATH=/geoserver/TweetMapper
+        - PUBLIC_URL=/geoserver/TweetMapper
+    container_name: tweetmapper-frontend
+    restart: unless-stopped
+    mem_limit: ${FRONTEND_MEM_LIMIT:-256m}
+    cpus: ${FRONTEND_CPUS:-0.5}
+    pids_limit: ${FRONTEND_PIDS_LIMIT:-256}
+    networks:
+      - app
+      - traefik
+    depends_on:
+      tweetmapper-backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${TRAEFIK_NETWORK:-traefik}"
+      - "traefik.http.routers.tweetmapper-ui.rule=Host(`geoserver.disasterimaging.com`) && PathPrefix(`/geoserver/TweetMapper`)"
+      - "traefik.http.routers.tweetmapper-ui.entrypoints=websecure"
+      - "traefik.http.routers.tweetmapper-ui.tls.certresolver=myresolver"
+      - "traefik.http.routers.tweetmapper-ui.priority=200"
+      - "traefik.http.routers.tweetmapper-ui.middlewares=${TWEETMAPPER_UI_MIDDLEWARES:-tweetmapper-ui-strip}"
+      - "traefik.http.middlewares.tweetmapper-ui-strip.stripprefix.prefixes=/geoserver/TweetMapper"
+      - "traefik.http.services.tweetmapper-ui.loadbalancer.server.port=80"
+
+networks:
+  # Internal network for frontend↔backend service-name DNS.
+  app:
+    driver: bridge
+  # External network your Traefik stack runs on, so Traefik can route to these
+  # containers. Set TRAEFIK_NETWORK to match it (defaults to "traefik").
+  traefik:
+    external: true
+    name: ${TRAEFIK_NETWORK:-traefik}
+
+volumes:
+  tweetmapper-data:
+    driver: local

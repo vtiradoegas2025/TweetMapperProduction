@@ -1,0 +1,23 @@
+[Unit]
+Description=Create a verified TweetMapper data-volume backup
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/tweetmapper
+Environment=TWEETMAPPER_COMPOSE_FILE=docker/docker-compose.ec2.yml
+Environment=TWEETMAPPER_ENV_FILE=/etc/tweetmapper/.env
+Environment=TWEETMAPPER_BACKUP_DIR=/var/backups/tweetmapper
+Environment=TWEETMAPPER_BACKUP_KEEP=14
+EnvironmentFile=-/etc/tweetmapper/backup.env
+ExecStart=/opt/tweetmapper/scripts/tweetmapper-storage.sh backup
+UMask=0077
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

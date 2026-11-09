@@ -1,0 +1,20 @@
+.theme-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--tm-border-secondary);
+  background: var(--tm-bg-hover);
+  color: var(--tm-text-tertiary);
+  cursor: pointer;
+  transition: var(--tm-transition-med);
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.theme-toggle-btn:hover {
+  background: var(--tm-border-secondary);
+  color: var(--tm-text-primary);
+}

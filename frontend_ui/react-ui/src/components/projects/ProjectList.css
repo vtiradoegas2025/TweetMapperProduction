@@ -1,0 +1,463 @@
+.project-list {
+  padding: 2rem;
+  max-width: 900px;
+  margin: 0 auto;
+  min-height: 100vh; /* fallback */
+  min-height: 100dvh; /* dynamic viewport (iOS Safari toolbar) */
+  background: var(--tm-bg-page);
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 1rem;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--tm-border-secondary);
+  border-top-color: var(--tm-accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.loading-state p {
+  color: var(--tm-text-tertiary);
+  font-size: 1rem;
+}
+
+/* Header */
+.project-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--tm-border);
+}
+
+.header-content h1 {
+  margin: 0;
+  color: var(--tm-text-primary);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.header-subtitle {
+  margin: 0.25rem 0 0 0;
+  color: var(--tm-text-tertiary);
+  font-size: 0.95rem;
+}
+
+/* Projects Container */
+.projects-container {
+  margin-top: 1rem;
+}
+
+/* Stacked Projects Layout */
+.projects-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Project Card */
+.project-card {
+  background: var(--tm-bg-surface);
+  border: 1px solid var(--tm-border);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  cursor: pointer;
+  transition: var(--tm-transition-med);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.project-card:hover {
+  box-shadow: 0 4px 12px var(--tm-shadow-sm);
+  border-color: var(--tm-border-strong);
+}
+
+/* Lift only on real hover devices — avoids the lift sticking after a tap. */
+@media (hover: hover) and (pointer: fine) {
+  .project-card:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.project-card-main {
+  flex: 1;
+}
+
+.project-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.5rem;
+}
+
+.project-card h3 {
+  margin: 0;
+  color: var(--tm-text-primary);
+  font-size: 1.15rem;
+  font-weight: 600;
+  flex: 1;
+}
+
+.project-description {
+  color: var(--tm-text-tertiary);
+  font-size: 0.9rem;
+  margin: 0.25rem 0 0.75rem 0;
+  line-height: 1.4;
+}
+
+.project-date {
+  color: var(--tm-text-faint);
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.date-separator {
+  color: var(--tm-text-faint);
+}
+
+/* Badges Row */
+.project-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--tm-border);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.badge-storage {
+  background: #f0f9ff;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.badge-domain-active {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.badge-domain-empty {
+  background: var(--tm-bg-secondary);
+  color: var(--tm-text-tertiary);
+  border: 1px solid var(--tm-border);
+}
+
+.badge-geoserver-active {
+  background: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #93c5fd;
+}
+
+.badge-geoserver-empty {
+  background: var(--tm-bg-secondary);
+  color: var(--tm-text-faint);
+  border: 1px solid var(--tm-border);
+}
+
+/* Delete Button */
+.btn-delete {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: var(--tm-border-strong);
+  cursor: pointer;
+  padding: 0 0.5rem;
+  line-height: 1;
+  transition: color 0.15s;
+}
+
+.btn-delete:hover {
+  color: #ef4444;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: var(--tm-bg-surface);
+  border-radius: 12px;
+  border: 2px dashed var(--tm-border);
+}
+
+.empty-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+  margin: 0 0 0.5rem 0;
+  color: var(--tm-text-secondary);
+  font-size: 1.25rem;
+}
+
+.empty-state p {
+  color: var(--tm-text-tertiary);
+  margin: 0 0 1.5rem 0;
+}
+
+/* Buttons */
+.btn-primary {
+  background: var(--tm-accent);
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: background 0.15s;
+}
+
+.btn-primary:hover {
+  background: var(--tm-accent-hover);
+}
+
+.btn-secondary {
+  background: var(--tm-bg-secondary);
+  color: var(--tm-text-secondary);
+  border: 1px solid var(--tm-border);
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: var(--tm-transition);
+}
+
+.btn-secondary:hover {
+  background: var(--tm-border);
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(2px);
+}
+
+.modal-content {
+  background: var(--tm-bg-surface);
+  padding: 2rem;
+  border-radius: 12px;
+  width: 450px;
+  /* Never exceed the viewport on narrow phones (iPhone SE 375px, etc.). */
+  max-width: calc(100vw - 2rem);
+  box-shadow: 0 20px 40px var(--tm-shadow-lg);
+}
+
+.modal-content h2 {
+  margin: 0 0 1.5rem 0;
+  color: var(--tm-text-primary);
+  font-size: 1.35rem;
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--tm-text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.modal-content input,
+.modal-content textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--tm-border-input);
+  border-radius: 8px;
+  font-size: 1rem;
+  box-sizing: border-box;
+  transition: border-color 0.15s;
+  background: var(--tm-input-bg);
+  color: var(--tm-input-text);
+}
+
+.modal-content input:focus,
+.modal-content textarea:focus {
+  outline: none;
+  border-color: var(--tm-accent);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.modal-content textarea {
+  resize: vertical;
+  font-family: inherit;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
+
+/* Delete Confirmation Modal */
+.modal-delete {
+  max-width: 500px;
+}
+
+.delete-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.delete-modal-header .delete-icon {
+  font-size: 1.75rem;
+}
+
+.delete-modal-header h2 {
+  margin: 0;
+  color: #dc2626;
+}
+
+.delete-warning-main {
+  color: var(--tm-text-secondary);
+  font-size: 1rem;
+  line-height: 1.5;
+  margin: 0 0 1.25rem 0;
+}
+
+.delete-warning-main strong {
+  color: var(--tm-text-primary);
+}
+
+/* Warning List */
+.delete-warnings {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.delete-warnings h4 {
+  margin: 0 0 0.75rem 0;
+  color: #92400e;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.delete-warnings ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.delete-warnings li {
+  color: #78350f;
+  font-size: 0.875rem;
+  margin-bottom: 0.4rem;
+  line-height: 1.4;
+}
+
+.delete-warnings li:last-child {
+  margin-bottom: 0;
+}
+
+/* Confirm Section */
+.delete-confirm-section {
+  margin-bottom: 1.5rem;
+}
+
+.delete-confirm-section label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--tm-text-secondary);
+  font-size: 0.9rem;
+}
+
+.delete-confirm-section label strong {
+  font-family: monospace;
+  background: var(--tm-bg-secondary);
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  color: var(--tm-text-primary);
+}
+
+.delete-confirm-section input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--tm-border);
+  border-radius: 8px;
+  font-size: 1rem;
+  box-sizing: border-box;
+  transition: var(--tm-transition);
+  background: var(--tm-input-bg);
+  color: var(--tm-input-text);
+}
+
+.delete-confirm-section input:focus {
+  outline: none;
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+.delete-confirm-section input.confirm-match {
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+
+.delete-confirm-section input.confirm-match:focus {
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+}
+
+/* Danger Button */
+.btn-danger {
+  background: #dc2626;
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: background 0.15s;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.btn-danger:disabled {
+  background: #fca5a5;
+  cursor: not-allowed;
+}
+
+.btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

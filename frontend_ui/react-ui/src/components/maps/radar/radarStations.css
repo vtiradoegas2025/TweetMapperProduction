@@ -1,0 +1,11 @@
+.radar-station-code { display:flex; align-items:center; justify-content:center; box-sizing:border-box; width:100%; height:100%; border:1px solid var(--tm-border-strong); border-radius:3px; background:var(--tm-bg-surface); color:var(--tm-text-primary); font:600 12px/1 ui-monospace,SFMono-Regular,Consolas,monospace; letter-spacing:.5px; box-shadow:0 1px 3px #0003; }
+.radar-station-icon.selected .radar-station-code { border-color:#0284c7; box-shadow:0 0 0 1px #0284c7; }
+.radar-station-icon.displayed .radar-station-code { color:#047857; font-weight:700; }
+[data-theme="dark"] .radar-station-icon.displayed .radar-station-code { color:#6ee7b7; }
+.radar-station-icon.unavailable .radar-station-code { border-style:dashed; color:var(--tm-text-tertiary); }
+.radar-station-icon:focus-visible { outline:2px solid #0284c7; outline-offset:2px; }
+.radar-station-popup { color:var(--tm-text-primary); font-size:12px; line-height:1.5; }
+.radar-station-popup p { margin:6px 0; }
+.radar-station-popup button { padding:6px 10px; border:1px solid var(--tm-border-input); border-radius:5px; color:var(--tm-input-text); background:var(--tm-input-bg); cursor:pointer; }
+.radar-station-popup button:disabled { opacity:.5; cursor:default; }
+@media (pointer:coarse) { .radar-station-icon::before { content:''; position:absolute; inset:-10px 0; } }

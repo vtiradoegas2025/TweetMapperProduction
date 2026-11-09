@@ -1,0 +1,707 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "TweetMapper optional dedicated EC2 host or scoped runtime IAM for an existing host. No app, auth gateway, GeoServer, or secret values are provisioned. Data EBS is retained.",
+  "Metadata": {
+    "AWS::CloudFormation::Interface": {
+      "ParameterGroups": [
+        {
+          "Label": {
+            "default": "Existing or new host"
+          },
+          "Parameters": [
+            "ProvisionInstance",
+            "ExistingRoleName",
+            "RuntimeSecretArn",
+            "KmsKeyArn"
+          ]
+        },
+        {
+          "Label": {
+            "default": "New dedicated host only"
+          },
+          "Parameters": [
+            "KeyName",
+            "AllowedSshCidr",
+            "InstanceType",
+            "LatestAmiId",
+            "DataVolumeSize"
+          ]
+        }
+      ]
+    }
+  },
+  "Parameters": {
+    "ProvisionInstance": {
+      "Type": "String",
+      "Default": "false",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Description": "false: IAM resources only for an existing instance; true: create a new dedicated EC2 host and network."
+    },
+    "RuntimeSecretArn": {
+      "Type": "String",
+      "AllowedPattern": "arn:[a-z0-9-]+:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+-[A-Za-z0-9]{6}",
+      "Description": "Required complete existing Secrets Manager ARN, including generated six-character suffix. Secret values are never template parameters."
+    },
+    "KmsKeyArn": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^arn:[a-z0-9-]+:kms:[a-z0-9-]+:[0-9]{12}:key/[A-Za-z0-9-]+$",
+      "Description": "Optional exact customer-managed KMS key ARN for this secret; leave empty for aws/secretsmanager."
+    },
+    "ExistingRoleName": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^[A-Za-z0-9_+=,.@-]{1,64}$",
+      "Description": "Existing instance role NAME (not ARN/path); attach a scoped inline policy without replacing its role/profile. Empty creates a new EC2 role and instance profile."
+    },
+    "KeyName": {
+      "Type": "String",
+      "Default": "",
+      "MaxLength": 255,
+      "Description": "Existing EC2 SSH key-pair name in this Region; required only when creating a new host."
+    },
+    "AllowedSshCidr": {
+      "Type": "String",
+      "Default": "127.0.0.1/32",
+      "AllowedPattern": "^((25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])/(3[0-2]|[12][0-9]|[89])$",
+      "Description": "Your IPv4 SSH source CIDR (/8 through /32); default intentionally permits no remote host. Only TCP22 is exposed. App access uses an SSH tunnel."
+    },
+    "InstanceType": {
+      "Type": "String",
+      "Default": "t3.large",
+      "AllowedValues": [
+        "t3.large",
+        "t3.xlarge",
+        "t3.2xlarge",
+        "m6i.large",
+        "m6i.xlarge",
+        "m6i.2xlarge"
+      ],
+      "Description": "Supported x86_64 Nitro instance size (NVMe EBS serial-ID bootstrap). Availability depends on Region/AZ."
+    },
+    "LatestAmiId": {
+      "Type": "AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>",
+      "Default": "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64",
+      "Description": "Public SSM parameter for the current AL2023 x86_64 AMI. Reuse a completed stack instead of blind redeployment/AMI replacement."
+    },
+    "DataVolumeSize": {
+      "Type": "Number",
+      "Default": 60,
+      "MinValue": 20,
+      "MaxValue": 16384,
+      "Description": "New encrypted gp3 data volume size in GiB; volume is retained after stack deletion/replacement. Filesystem expansion is separate maintenance."
+    }
+  },
+  "Rules": {
+    "NewHostRequiresKeyPair": {
+      "RuleCondition": {
+        "Fn::Equals": [
+          {
+            "Ref": "ProvisionInstance"
+          },
+          "true"
+        ]
+      },
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "KeyName"
+                  },
+                  ""
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "A new host requires an existing SSH KeyName."
+        },
+        {
+          "Assert": {
+            "Fn::Equals": [
+              {
+                "Ref": "ExistingRoleName"
+              },
+              ""
+            ]
+          },
+          "AssertDescription": "ExistingRoleName applies only to an existing instance; a new dedicated host receives its own role/profile."
+        }
+      ]
+    }
+  },
+  "Conditions": {
+    "CreateHost": {
+      "Fn::Equals": [
+        {
+          "Ref": "ProvisionInstance"
+        },
+        "true"
+      ]
+    },
+    "CreateRuntimeRole": {
+      "Fn::Or": [
+        {
+          "Condition": "CreateHost"
+        },
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "ExistingRoleName"
+            },
+            ""
+          ]
+        }
+      ]
+    },
+    "HasKmsKey": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "KmsKeyArn"
+            },
+            ""
+          ]
+        }
+      ]
+    }
+  },
+  "Resources": {
+    "RuntimeRole": {
+      "Type": "AWS::IAM::Role",
+      "Condition": "CreateRuntimeRole",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": {
+                  "Fn::Sub": "ec2.${AWS::URLSuffix}"
+                }
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": {
+              "Fn::Sub": "${AWS::StackName}-runtime-role"
+            }
+          },
+          {
+            "Key": "Application",
+            "Value": "TweetMapper"
+          },
+          {
+            "Key": "Partition",
+            "Value": {
+              "Ref": "AWS::Partition"
+            }
+          }
+        ]
+      }
+    },
+    "RuntimeInstanceProfile": {
+      "Type": "AWS::IAM::InstanceProfile",
+      "Condition": "CreateRuntimeRole",
+      "Properties": {
+        "Roles": [
+          {
+            "Ref": "RuntimeRole"
+          }
+        ]
+      }
+    },
+    "RuntimeSecretPolicy": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyName": {
+          "Fn::Join": [
+            "-",
+            [
+              "TweetMapperRuntimeRead",
+              {
+                "Fn::Select": [
+                  2,
+                  {
+                    "Fn::Split": [
+                      "/",
+                      {
+                        "Ref": "AWS::StackId"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        "Roles": [
+          {
+            "Fn::If": [
+              "CreateRuntimeRole",
+              {
+                "Ref": "RuntimeRole"
+              },
+              {
+                "Ref": "ExistingRoleName"
+              }
+            ]
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "ReadOnlySelectedRuntimeSecret",
+              "Effect": "Allow",
+              "Action": "secretsmanager:GetSecretValue",
+              "Resource": {
+                "Ref": "RuntimeSecretArn"
+              }
+            },
+            {
+              "Fn::If": [
+                "HasKmsKey",
+                {
+                  "Sid": "DecryptOnlySelectedSecretThroughSecretsManager",
+                  "Effect": "Allow",
+                  "Action": "kms:Decrypt",
+                  "Resource": {
+                    "Ref": "KmsKeyArn"
+                  },
+                  "Condition": {
+                    "StringEquals": {
+                      "kms:ViaService": {
+                        "Fn::Sub": "secretsmanager.${AWS::Region}.${AWS::URLSuffix}"
+                      },
+                      "kms:EncryptionContext:SecretARN": {
+                        "Ref": "RuntimeSecretArn"
+                      }
+                    }
+                  }
+                },
+                {
+                  "Ref": "AWS::NoValue"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "Vpc": {
+      "Type": "AWS::EC2::VPC",
+      "Condition": "CreateHost",
+      "Properties": {
+        "CidrBlock": "10.79.0.0/16",
+        "EnableDnsSupport": true,
+        "EnableDnsHostnames": true,
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": {
+              "Fn::Sub": "${AWS::StackName}-vpc"
+            }
+          },
+          {
+            "Key": "Application",
+            "Value": "TweetMapper"
+          },
+          {
+            "Key": "Partition",
+            "Value": {
+              "Ref": "AWS::Partition"
+            }
+          }
+        ]
+      }
+    },
+    "InternetGateway": {
+      "Type": "AWS::EC2::InternetGateway",
+      "Condition": "CreateHost",
+      "Properties": {
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": {
+              "Fn::Sub": "${AWS::StackName}-gateway"
+            }
+          },
+          {
+            "Key": "Application",
+            "Value": "TweetMapper"
+          },
+          {
+            "Key": "Partition",
+            "Value": {
+              "Ref": "AWS::Partition"
+            }
+          }
+        ]
+      }
+    },
+    "GatewayAttachment": {
+      "Type": "AWS::EC2::VPCGatewayAttachment",
+      "Condition": "CreateHost",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        },
+        "InternetGatewayId": {
+          "Ref": "InternetGateway"
+        }
+      }
+    },
+    "PublicSubnet": {
+      "Type": "AWS::EC2::Subnet",
+      "Condition": "CreateHost",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        },
+        "CidrBlock": "10.79.1.0/24",
+        "MapPublicIpOnLaunch": true,
+        "AvailabilityZone": {
+          "Fn::Select": [
+            0,
+            {
+              "Fn::GetAZs": ""
+            }
+          ]
+        },
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": {
+              "Fn::Sub": "${AWS::StackName}-public-subnet"
+            }
+          },
+          {
+            "Key": "Application",
+            "Value": "TweetMapper"
+          },
+          {
+            "Key": "Partition",
+            "Value": {
+              "Ref": "AWS::Partition"
+            }
+          }
+        ]
+      }
+    },
+    "PublicRouteTable": {
+      "Type": "AWS::EC2::RouteTable",
+      "Condition": "CreateHost",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        },
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": {
+              "Fn::Sub": "${AWS::StackName}-route-table"
+            }
+          },
+          {
+            "Key": "Application",
+            "Value": "TweetMapper"
+          },
+          {
+            "Key": "Partition",
+            "Value": {
+              "Ref": "AWS::Partition"
+            }
+          }
+        ]
+      }
+    },
+    "PublicRoute": {
+      "Type": "AWS::EC2::Route",
+      "Condition": "CreateHost",
+      "DependsOn": "GatewayAttachment",
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "PublicRouteTable"
+        },
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "GatewayId": {
+          "Ref": "InternetGateway"
+        }
+      }
+    },
+    "SubnetRouteAssociation": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Condition": "CreateHost",
+      "Properties": {
+        "SubnetId": {
+          "Ref": "PublicSubnet"
+        },
+        "RouteTableId": {
+          "Ref": "PublicRouteTable"
+        }
+      }
+    },
+    "HostSecurityGroup": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Condition": "CreateHost",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        },
+        "GroupDescription": "TweetMapper SSH only; application access via authenticated SSH tunnel",
+        "SecurityGroupIngress": [
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 22,
+            "ToPort": 22,
+            "CidrIp": {
+              "Ref": "AllowedSshCidr"
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": {
+              "Fn::Sub": "${AWS::StackName}-ssh-only"
+            }
+          },
+          {
+            "Key": "Application",
+            "Value": "TweetMapper"
+          },
+          {
+            "Key": "Partition",
+            "Value": {
+              "Ref": "AWS::Partition"
+            }
+          }
+        ]
+      }
+    },
+    "DataVolume": {
+      "Type": "AWS::EC2::Volume",
+      "Condition": "CreateHost",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "AvailabilityZone": {
+          "Fn::GetAtt": [
+            "PublicSubnet",
+            "AvailabilityZone"
+          ]
+        },
+        "Encrypted": true,
+        "VolumeType": "gp3",
+        "Size": {
+          "Ref": "DataVolumeSize"
+        },
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": {
+              "Fn::Sub": "${AWS::StackName}-data"
+            }
+          },
+          {
+            "Key": "Application",
+            "Value": "TweetMapper"
+          },
+          {
+            "Key": "Partition",
+            "Value": {
+              "Ref": "AWS::Partition"
+            }
+          }
+        ]
+      }
+    },
+    "Host": {
+      "Type": "AWS::EC2::Instance",
+      "Condition": "CreateHost",
+      "DependsOn": [
+        "GatewayAttachment",
+        "PublicRoute",
+        "SubnetRouteAssociation",
+        "RuntimeSecretPolicy"
+      ],
+      "Properties": {
+        "ImageId": {
+          "Ref": "LatestAmiId"
+        },
+        "InstanceType": {
+          "Ref": "InstanceType"
+        },
+        "KeyName": {
+          "Ref": "KeyName"
+        },
+        "IamInstanceProfile": {
+          "Ref": "RuntimeInstanceProfile"
+        },
+        "NetworkInterfaces": [
+          {
+            "DeviceIndex": "0",
+            "AssociatePublicIpAddress": true,
+            "SubnetId": {
+              "Ref": "PublicSubnet"
+            },
+            "GroupSet": [
+              {
+                "Ref": "HostSecurityGroup"
+              }
+            ],
+            "DeleteOnTermination": true
+          }
+        ],
+        "MetadataOptions": {
+          "HttpTokens": "required",
+          "HttpPutResponseHopLimit": 2,
+          "HttpEndpoint": "enabled"
+        },
+        "BlockDeviceMappings": [
+          {
+            "DeviceName": "/dev/xvda",
+            "Ebs": {
+              "Encrypted": true,
+              "VolumeType": "gp3",
+              "VolumeSize": 30,
+              "DeleteOnTermination": true
+            }
+          }
+        ],
+        "UserData": {
+          "Fn::Base64": {
+            "Fn::Join": [
+              "",
+              [
+                "#!/bin/bash\nset -Eeuo pipefail\numask 077\nDATA_VOLUME_ID='",
+                {
+                  "Ref": "DataVolume"
+                },
+                "'\nMOUNT_POINT=/srv/tweetmapper/data\nFSTAB_PATH=/etc/fstab\nDOCKER_DROPIN_DIR=/etc/systemd/system/docker.service.d\nSTATE_DIR=/var/lib/tweetmapper\nWAIT_ATTEMPTS=150\nWAIT_SECONDS=2\n\nfail() { printf '%s\\n' \"$*\" >&2; return 1; }\nis_block_device() { [[ -b \"$1\" ]]; }\n\nfind_data_device() {\n    local expected=${DATA_VOLUME_ID//-/} attempt path serial\n    for ((attempt=0; attempt<WAIT_ATTEMPTS; attempt++)); do\n        while read -r path serial; do\n            if [[ \"$path\" == /dev/nvme*n1 && \"${serial//-/}\" == \"$expected\" ]] && is_block_device \"$path\"; then\n                printf '%s\\n' \"$path\"\n                return 0\n            fi\n        done < <(lsblk --nodeps --noheadings --output PATH,SERIAL)\n        sleep \"$WAIT_SECONDS\"\n    done\n    fail \"Timed out waiting for the exact EBS data volume $DATA_VOLUME_ID; no disk was formatted\"\n}\n\nprepare_data_volume() {\n    local device=$1 filesystem signatures uuid existing_uuid child_types\n    is_block_device \"$device\" || fail 'Expected a block device'\n    child_types=$(lsblk --noheadings --raw --output TYPE \"$device\")\n    [[ \"$child_types\" == disk ]] || fail 'Data volume has partitions or an unexpected device layout; refusing to format'\n    filesystem=$(blkid -s TYPE -o value \"$device\" || true)\n    if [[ -z \"$filesystem\" ]]; then\n        signatures=$(wipefs --no-act --noheadings --output TYPE \"$device\")\n        [[ -z \"$signatures\" ]] || fail 'Unrecognized filesystem/partition signature; refusing to format'\n        if findmnt --noheadings --source \"$device\" >/dev/null; then\n            fail 'Unformatted data volume is already mounted; refusing to format'\n        fi\n        mkfs.ext4 -m 0 \"$device\"\n        filesystem=ext4\n    fi\n    case \"$filesystem\" in ext4|xfs) ;; *) fail 'Existing data filesystem is unsupported; refusing to format' ;; esac\n    uuid=$(blkid -s UUID -o value \"$device\")\n    [[ \"$uuid\" =~ ^[A-Za-z0-9-]+$ ]] || fail 'Data filesystem has no safe UUID'\n    mkdir -p \"$MOUNT_POINT\"\n    if awk -v mount=\"$MOUNT_POINT\" -v source=\"UUID=$uuid\" '$1 !~ /^#/ && $2 == mount && $1 != source { found=1 } END {exit !found}' \"$FSTAB_PATH\"; then\n        fail 'An existing fstab entry assigns the data mount to another device'\n    fi\n    if mountpoint --quiet \"$MOUNT_POINT\"; then\n        existing_uuid=$(findmnt --noheadings --output UUID --target \"$MOUNT_POINT\")\n        [[ \"$existing_uuid\" == \"$uuid\" ]] || fail 'Data mount already uses a different volume'\n    else\n        mount -t \"$filesystem\" \"UUID=$uuid\" \"$MOUNT_POINT\"\n    fi\n    mountpoint --quiet \"$MOUNT_POINT\" || fail 'Data volume did not mount; application setup must stop'\n    existing_uuid=$(findmnt --noheadings --output UUID --target \"$MOUNT_POINT\")\n    [[ \"$existing_uuid\" == \"$uuid\" ]] || fail 'Mounted data UUID does not match the selected EBS volume'\n    if ! awk -v mount=\"$MOUNT_POINT\" -v source=\"UUID=$uuid\" '$1 == source && $2 == mount {found=1} END {exit !found}' \"$FSTAB_PATH\"; then\n        printf 'UUID=%s %s %s defaults,nofail,x-systemd.device-timeout=120s 0 2\\n' \"$uuid\" \"$MOUNT_POINT\" \"$filesystem\" >> \"$FSTAB_PATH\"\n    fi\n    chown 10001:10001 \"$MOUNT_POINT\"\n    chmod 0750 \"$MOUNT_POINT\"\n    mkdir -p \"$DOCKER_DROPIN_DIR\"\n    printf '[Unit]\\nRequiresMountsFor=%s\\nConditionPathIsMountPoint=%s\\n' \"$MOUNT_POINT\" \"$MOUNT_POINT\" > \"$DOCKER_DROPIN_DIR/tweetmapper-data.conf\"\n}\n\nmain() {\n    mkdir -p \"$STATE_DIR\"\n    rm -f \"$STATE_DIR/data-volume-ready\" \"$STATE_DIR/bootstrap-failed\"\n    trap 'printf \"Data volume bootstrap failed; inspect cloud-init-output.log\\\\n\" > \"$STATE_DIR/bootstrap-failed\"' ERR\n    # AL2023 includes these tools normally; install boundedly if an AMI variant\n    # lacks them. No app, secret lookup, provider request or Docker work starts.\n    if ! command -v mkfs.ext4 >/dev/null || ! command -v wipefs >/dev/null; then\n        timeout 300 dnf -y install e2fsprogs util-linux\n    fi\n    local device\n    device=$(find_data_device)\n    prepare_data_volume \"$device\"\n    rm -f \"$STATE_DIR/bootstrap-failed\"\n    printf 'volume_id=%s\\nmount=%s\\n' \"$DATA_VOLUME_ID\" \"$MOUNT_POINT\" > \"$STATE_DIR/data-volume-ready\"\n}\n\nmain\n"
+              ]
+            ]
+          }
+        },
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": {
+              "Fn::Sub": "${AWS::StackName}-host"
+            }
+          },
+          {
+            "Key": "Application",
+            "Value": "TweetMapper"
+          },
+          {
+            "Key": "Partition",
+            "Value": {
+              "Ref": "AWS::Partition"
+            }
+          }
+        ]
+      }
+    },
+    "DataVolumeAttachment": {
+      "Type": "AWS::EC2::VolumeAttachment",
+      "Condition": "CreateHost",
+      "Properties": {
+        "Device": "/dev/sdf",
+        "InstanceId": {
+          "Ref": "Host"
+        },
+        "VolumeId": {
+          "Ref": "DataVolume"
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "InstanceId": {
+      "Value": {
+        "Fn::If": [
+          "CreateHost",
+          {
+            "Ref": "Host"
+          },
+          ""
+        ]
+      },
+      "Description": "New EC2 instance ID; empty for IAM-only existing-host mode."
+    },
+    "PublicIp": {
+      "Value": {
+        "Fn::If": [
+          "CreateHost",
+          {
+            "Fn::GetAtt": [
+              "Host",
+              "PublicIp"
+            ]
+          },
+          ""
+        ]
+      },
+      "Description": "New host IPv4 (may change across stop/start); no public app ports."
+    },
+    "SSHUser": {
+      "Value": {
+        "Fn::If": [
+          "CreateHost",
+          "ec2-user",
+          ""
+        ]
+      }
+    },
+    "RuntimeRoleName": {
+      "Value": {
+        "Fn::If": [
+          "CreateRuntimeRole",
+          {
+            "Ref": "RuntimeRole"
+          },
+          {
+            "Ref": "ExistingRoleName"
+          }
+        ]
+      }
+    },
+    "InstanceProfileName": {
+      "Value": {
+        "Fn::If": [
+          "CreateRuntimeRole",
+          {
+            "Ref": "RuntimeInstanceProfile"
+          },
+          ""
+        ]
+      },
+      "Description": "New profile name; empty when preserving an existing role/profile."
+    },
+    "DataVolumeId": {
+      "Value": {
+        "Fn::If": [
+          "CreateHost",
+          {
+            "Ref": "DataVolume"
+          },
+          ""
+        ]
+      },
+      "Description": "Retained encrypted gp3 volume mounted at /srv/tweetmapper/data after successful cloud-init."
+    }
+  }
+}

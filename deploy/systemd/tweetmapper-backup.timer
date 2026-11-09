@@ -1,0 +1,11 @@
+[Unit]
+Description=Nightly TweetMapper data-volume backup
+
+[Timer]
+OnCalendar=*-*-* 02:15:00
+RandomizedDelaySec=15m
+Persistent=true
+Unit=tweetmapper-backup.service
+
+[Install]
+WantedBy=timers.target

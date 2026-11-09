@@ -1,0 +1,318 @@
+/* Post-event radar viewer controls — refined dark instrument styling.
+   Neutral slate via --tm-* tokens; the NWS spectrum legend is the only
+   saturated element. No emojis. All class names and behavior preserved. */
+
+.radar-controls .radar-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.radar-controls .radar-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tm-text-tertiary);
+}
+
+.radar-controls .radar-select,
+.radar-controls .radar-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: normal;
+  padding: 5px 8px;
+  border: 1px solid var(--tm-border-input);
+  border-radius: 6px;
+  background: var(--tm-input-bg);
+  color: var(--tm-input-text);
+  color-scheme: light;
+  transition: var(--tm-transition);
+}
+[data-theme="dark"] .radar-controls .radar-select,
+[data-theme="dark"] .radar-controls .radar-input { color-scheme: dark; }
+.radar-controls .radar-select:focus,
+.radar-controls .radar-input:focus {
+  outline: none;
+  border-color: var(--tm-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tm-accent) 25%, transparent);
+}
+
+.radar-controls .radar-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.radar-controls .radar-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.radar-controls .radar-field .radar-label { line-height: 1.4; }
+.radar-controls .radar-saved-loop { margin: 14px 0; }
+.radar-controls .radar-refresh-btn { display: block; width: 100%; min-height: 32px; margin-top: 8px; }
+.radar-controls .radar-station-status { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0; font-size: 11px; line-height: 1.5; color: var(--tm-text-tertiary); }
+.radar-controls .radar-station-status strong { color: var(--tm-text-primary); font-weight: 600; }
+.radar-controls .radar-recorded-resolution { white-space: nowrap; }
+.radar-controls .radar-stations-btn { display: block; width: 100%; min-height: 32px; margin-top: 8px; }
+.radar-controls .radar-station-availability { min-height:16px; margin-top:6px; font-size:11px; line-height:16px; color:var(--tm-text-tertiary); }
+.radar-controls .radar-station-notice,
+.radar-controls .radar-help { margin: 8px 0; font-size: 11px; line-height: 1.5; color: var(--tm-text-secondary); }
+.radar-controls .radar-load-card { display: grid; gap: 8px; margin: 10px 0; padding: 12px; border: 1px solid var(--tm-border-strong); border-radius: 6px; background: var(--tm-bg-secondary); font-size: 12px; line-height: 1.5; }
+.radar-controls .radar-load-card > strong { color: var(--tm-text-primary); font-weight: 600; }
+.radar-controls .radar-load-card p { margin: 0; color: var(--tm-text-secondary); }
+.radar-controls .radar-load-card .radar-render-btn { margin: 0; }
+.radar-controls .radar-load-card a { color: var(--tm-accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.radar-controls .radar-load-card .radar-warn { color: color-mix(in srgb, #ef4444, var(--tm-text-primary) 22%); }
+
+.radar-controls .radar-window {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--tm-text-secondary);
+  margin: 6px 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.radar-controls .radar-muted { color: var(--tm-text-tertiary); }
+.radar-controls .radar-warn { color: color-mix(in srgb, #ef4444, var(--tm-text-primary) 22%); }
+
+.radar-controls .radar-fields { align-items: flex-start; }
+
+.radar-controls .radar-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+/* Field chips — unified pill style, matches the DAT EF chips */
+.radar-controls .radar-chip {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border: 1px solid var(--tm-border-strong);
+  border-radius: 999px;
+  background: var(--tm-bg-secondary);
+  color: var(--tm-text-secondary);
+  cursor: pointer;
+  transition: var(--tm-transition);
+}
+.radar-controls .radar-chip:hover:not(:disabled):not(.on) {
+  border-color: var(--tm-text-faint);
+  color: var(--tm-text-primary);
+}
+.radar-controls .radar-chip.on {
+  background: var(--tm-accent);
+  border-color: var(--tm-accent);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.radar-controls .radar-chip:disabled { opacity: 0.5; cursor: default; }
+
+.radar-controls .radar-render-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  background: var(--tm-accent);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: var(--tm-transition);
+}
+.radar-controls .radar-render-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tm-accent) 86%, white);
+}
+.radar-controls .radar-render-btn:disabled {
+  background: var(--tm-disabled-bg);
+  cursor: default;
+  box-shadow: none;
+}
+
+.radar-controls .radar-error {
+  margin-top: 8px;
+  font-size: 12px;
+  color: color-mix(in srgb, #ef4444, var(--tm-text-primary) 22%);
+}
+
+.radar-controls .radar-frame-status {
+  min-height: 16px;
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--tm-text-tertiary);
+}
+
+.radar-controls .radar-player {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--tm-border);
+}
+
+.radar-controls .radar-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--tm-text-secondary);
+  margin-bottom: 10px;
+}
+
+.radar-controls .radar-display-fields { margin-bottom: 10px; }
+.radar-controls .radar-playback-options { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.radar-controls .radar-playback-options .radar-toggle { margin: 0; }
+.radar-controls .radar-speed { display: flex; align-items: center; gap: 6px; color: var(--tm-text-secondary); font-size: 11px; }
+.radar-controls .radar-speed select { width: 68px; min-height: 28px; padding: 3px 6px; font-size: 11px; }
+
+.radar-controls .radar-transport {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.radar-controls .radar-btn {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px;
+  border: 1px solid var(--tm-border-strong);
+  border-radius: 6px;
+  background: var(--tm-bg-secondary);
+  color: var(--tm-text-secondary);
+  cursor: pointer;
+  transition: var(--tm-transition);
+}
+.radar-controls .radar-btn:hover {
+  border-color: var(--tm-text-faint);
+  color: var(--tm-text-primary);
+}
+/* Play/Pause — the emphasized transport action */
+.radar-controls .radar-btn.radar-play {
+  background: var(--tm-accent);
+  border-color: var(--tm-accent);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.radar-controls .radar-btn.radar-play:hover {
+  background: color-mix(in srgb, var(--tm-accent) 86%, white);
+  color: #fff;
+}
+
+.radar-controls .radar-scrub { width: 100%; }
+
+.radar-controls .radar-frame-time {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--tm-text-secondary);
+  margin: 6px 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+.radar-controls .radar-frame-count { min-width: 5ch; text-align: right; white-space: nowrap; }
+.radar-controls .radar-reflectivity-control { margin:10px 0; }
+.radar-controls .radar-reflectivity-badge { min-height:16px; font-size:11px; line-height:16px; color:var(--tm-text-secondary); }
+.radar-controls .radar-material-warning { margin: 6px 0; font-size: 11px; line-height: 1.5; color: color-mix(in srgb, #d97706 72%, var(--tm-text-primary)); }
+.radar-controls .radar-mode-notice { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 10px 0; padding: 10px; border: 1px solid var(--tm-border-strong); border-radius: 6px; background: var(--tm-bg-secondary); color: var(--tm-text-primary); font-size: 12px; line-height: 1.5; }
+.radar-controls .radar-mode-notice strong,
+.radar-controls .radar-mode-notice span { display: block; }
+.radar-controls .radar-mode-notice span { color: var(--tm-text-secondary); font-size: 11px; }
+.radar-controls .radar-single-product-btn,
+.radar-comparison-labels .radar-comparison-exit { min-width: 44px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--tm-border-strong); border-radius: 6px; background: var(--tm-bg-surface); color: var(--tm-text-primary); font: inherit; font-size: 12px; line-height: 1.4; cursor: pointer; }
+
+/* Spectrum legend — framed image with a right-sized caption */
+.radar-controls .radar-legend {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.radar-controls .radar-legend img {
+  background: #f8fafc;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  image-rendering: auto;
+  border: 1px solid var(--tm-border);
+  border-radius: 4px;
+}
+.radar-controls .radar-legend span {
+  font-size: 11px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.radar-controls .radar-trunc,
+.radar-controls .radar-empty {
+  font-size: 11px;
+  margin-top: 10px;
+  color: var(--tm-text-tertiary);
+}
+.radar-controls .radar-disclosure { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--tm-border); font-size: 12px; line-height: 1.5; }
+.radar-controls .radar-disclosure > summary { padding: 4px 0; color: var(--tm-text-secondary); font-weight: 500; cursor: pointer; }
+.radar-controls .radar-disclosure[open] > summary { margin-bottom: 8px; }
+.radar-controls .radar-disclosure > summary::marker { color: var(--tm-text-tertiary); }
+.radar-controls .radar-rebuild-choice { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--tm-text-secondary); font-size: 12px; }
+.radar-controls .radar-secondary-render,
+.radar-controls .radar-export-btn { display: block; width: 100%; min-height: 32px; margin-top: 10px; }
+.radar-controls .radar-saved-evidence .radar-refresh-btn { margin-top: 0; }
+.radar-controls .radar-details-list { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; margin: 10px 0; font-size: 11px; }
+.radar-controls .radar-details-list dt { color: var(--tm-text-tertiary); }
+.radar-controls .radar-details-list dd { margin: 0; overflow-wrap: anywhere; }
+.radar-controls .radar-source-volumes { margin-top: 8px; font-size: 11px; }
+.radar-controls .radar-source-volumes ul { padding-left: 16px; overflow-wrap: anywhere; }
+.radar-controls .radar-comparison-time { margin: 4px 0; font-size: 11px; font-variant-numeric: tabular-nums; }
+.radar-processing-note { font-size:.75rem; color:var(--tm-text-tertiary); line-height:1.5; padding:.5rem 0; }
+.radar-compare { font-size:.8rem; display:grid; gap:.5rem; margin:.75rem 0; }
+.radar-compare label { display:flex; align-items:center; gap:.45rem; flex-wrap:wrap; }
+.radar-compare select { width:100%; }
+.radar-comparison-labels { position:absolute; left:0; right:0; bottom:26px; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:end; gap:8px; padding:0 52px; z-index:450; pointer-events:none; font-size:.75rem; }
+.radar-comparison-labels span { min-width:0; padding:.25rem .5rem; background:var(--tm-bg-surface); border:1px solid var(--tm-border); border-radius:4px; color:var(--tm-text-primary); overflow-wrap:anywhere; }
+.radar-comparison-labels span:first-of-type { grid-column:1; grid-row:1; justify-self:start; }
+.radar-comparison-labels span:last-of-type { grid-column:3; grid-row:1; justify-self:end; text-align:right; }
+.radar-comparison-labels .radar-comparison-exit { grid-column:2; grid-row:1; pointer-events:auto; }
+@media (pointer:coarse) {
+  .radar-controls .radar-chip,
+  .radar-controls .radar-btn,
+  .radar-controls .radar-render-btn,
+  .radar-controls .radar-single-product-btn,
+  .radar-controls .radar-select,
+  .radar-controls .radar-input,
+  .radar-controls .radar-speed select,
+  .radar-controls .radar-compare select,
+  .radar-controls input[type="range"] { min-height:44px; }
+  .radar-controls .radar-chip,
+  .radar-controls .radar-btn,
+  .radar-controls .radar-render-btn { min-width:44px; font-size:14px; }
+  .radar-controls .radar-chips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .radar-controls .radar-chip { padding:8px; white-space:normal; }
+  .radar-controls .radar-select,
+  .radar-controls .radar-input,
+  .radar-controls .radar-speed select,
+  .radar-controls .radar-compare select { font-size:16px; }
+  .radar-controls .radar-speed select { width:84px; }
+  .radar-controls .radar-settings-grid { grid-template-columns:minmax(0,1fr); }
+  .radar-controls .radar-toggle,
+  .radar-controls .radar-rebuild-choice,
+  .radar-controls .radar-compare label { min-height:44px; box-sizing:border-box; cursor:pointer; }
+  .radar-controls .radar-toggle { flex:1; min-width:max-content; padding:0 6px; }
+  .radar-controls input[type="checkbox"] { width:20px; height:20px; margin:0; flex-shrink:0; }
+  .radar-controls > .sidebar-title { min-height:44px; }
+  .radar-controls .radar-disclosure > summary,
+  .radar-controls .radar-source-volumes > summary { min-height:44px; box-sizing:border-box; padding-top:12px; padding-bottom:12px; }
+}
+.annotation-text-label { white-space:nowrap; color:var(--tm-text-primary); background:var(--tm-bg-surface); border:1px solid var(--tm-border); padding:.3rem .45rem; width:max-content!important; height:auto!important; }
